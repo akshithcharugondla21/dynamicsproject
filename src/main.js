@@ -166,7 +166,7 @@ function setFlightMode(mode) {
 
   if (mode === 'takeoff') {
     state.controls.y = 1;
-    state.targetRpms = [7600, 7600, 7600, 7600];
+    state.targetRpms = [6000, 6000, 6000, 6000];
   } else if (mode === 'hover') {
     state.targetRpms = [base, base, base, base];
   } else if (mode === 'forward') {
@@ -183,7 +183,7 @@ function setFlightMode(mode) {
     state.targetRpms = [base + 200, base - 200, base + 200, base - 200];
   } else if (mode === 'ascend') {
     state.controls.y = 1;
-    state.targetRpms = [6500, 6500, 6500, 6500];
+    state.targetRpms = [5600, 5600, 5600, 5600];
   } else if (mode === 'descend') {
     state.controls.y = -1;
     state.targetRpms = [4500, 4500, 4500, 4500];
@@ -217,7 +217,7 @@ function applyFlightControl(delta) {
   const verticalThrust = totalThrust;
   const force = {
     x: dragVector.x + state.controls.x * 4.5,
-    y: verticalThrust - state.mass * state.gravity + dragVector.y + state.controls.y * 2.4
+    y: verticalThrust + dragVector.y + state.controls.y * 2.4
       + (state.holdAltitude === null ? 0 : clamp(
         (state.holdAltitude - stateInfo.position.y) * 6 - stateInfo.velocity.y * 4,
         -4,
@@ -552,7 +552,7 @@ let chartTimer = 0;
 
 function animate(now) {
   requestAnimationFrame(animate);
-  const delta = Math.min(0.033, (now - lastFrame) / 1000);
+  const delta = Math.max(0, Math.min(0.033, (now - lastFrame) / 1000));
   lastFrame = now;
   state.elapsed += delta;
   if (state.collisionRun) {

@@ -205,11 +205,12 @@ export class FlightScene {
       new THREE.MeshStandardMaterial({ color: 0x286047, roughness: 0.94 }),
       new THREE.MeshStandardMaterial({ color: 0x34704c, roughness: 0.94 }),
     ];
-    const trunkGeometry = new THREE.CylinderGeometry(0.12, 0.18, 1.35, 7);
+    const trunkGeometry = new THREE.CylinderGeometry(0.14, 0.21, 1.55, 8);
     const foliageGeometry = [
-      new THREE.ConeGeometry(1, 1.8, 10),
-      new THREE.ConeGeometry(0.78, 1.55, 10),
-      new THREE.ConeGeometry(0.55, 1.25, 10),
+      new THREE.ConeGeometry(1.08, 1.9, 10),
+      new THREE.ConeGeometry(0.88, 1.7, 10),
+      new THREE.ConeGeometry(0.68, 1.45, 10),
+      new THREE.ConeGeometry(0.46, 1.15, 10),
     ];
     const forestPositions = [];
     for (const side of [-1, 1]) {
@@ -222,18 +223,19 @@ export class FlightScene {
     }
     forestPositions.forEach(([x, z], index) => {
       const tree = new THREE.Group();
-      const height = 0.85 + (index % 4) * 0.12;
+      const height = 0.9 + (index % 5) * 0.08;
       const trunk = new THREE.Mesh(trunkGeometry, trunkMat);
       trunk.position.y = 0.68;
       trunk.castShadow = true;
       tree.add(trunk);
       foliageGeometry.forEach((geometry, tier) => {
         const foliage = new THREE.Mesh(geometry, foliageMats[(index + tier) % foliageMats.length]);
-        foliage.position.y = 1.55 + tier * 0.78;
+        foliage.position.y = 1.35 + tier * 0.66;
         foliage.castShadow = true;
         tree.add(foliage);
       });
-      tree.position.set(x, 0, z);
+      tree.position.set(x + ((index % 3) - 1) * 0.35, 0, z + (((index * 7) % 5) - 2) * 0.3);
+      tree.rotation.y = (index % 6) * 0.31;
       tree.scale.setScalar(height);
       this.scene.add(tree);
     });
