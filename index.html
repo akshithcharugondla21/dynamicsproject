@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Interactive aerospace drone dynamics and collision physics laboratory" />
+  <title>AeroDyn Lab | Drone Dynamics Simulator</title>
+  <link rel="stylesheet" href="/src/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="AeroDyn Lab home">
+        <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+        <span><strong>AERODYN</strong><small>PHYSICS LAB</small></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-section="overview"><span>01</span>Flight Simulation</button>
+        <button class="nav-item" data-section="forces"><span>02</span>Force Analysis</button>
+        <button class="nav-item" data-section="dynamics"><span>03</span>Drone Dynamics</button>
+        <button class="nav-item" data-section="collision"><span>04</span>Collision Testing</button>
+        <button class="nav-item" data-section="motors"><span>05</span>Motor Analysis</button>
+        <button class="nav-item" data-section="calculator"><span>06</span>Calculations</button>
+        <button class="nav-item" data-section="reports"><span>07</span>Reports</button>
+      </nav>
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        <div><strong>SIMULATION READY</strong><small id="sidebarClock">SYSTEM 00:00:00</small></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">ADVANCED DRONE DYNAMICS &amp; COLLISION PHYSICS</p>
+          <h1 id="pageTitle">Flight Simulation <em>/ Live Environment</em></h1>
+        </div>
+        <div class="top-actions">
+          <span class="pill"><i class="status-dot"></i> ENGINE ONLINE</span>
+          <button id="resetAll" class="icon-button" title="Reset simulation">↻</button>
+          <button id="reportTop" class="button ghost">GENERATE REPORT</button>
+        </div>
+      </header>
+
+      <section id="overview" class="page-section active">
+        <div class="workspace-grid">
+          <div class="viewport-card panel">
+            <div class="panel-header">
+              <div><span class="section-index">01</span><strong>3D FLIGHT ENVIRONMENT</strong></div>
+              <div class="viewport-tools">
+                <button id="cameraOrbit" class="tool active">ORBIT</button>
+                <button id="cameraFollow" class="tool">FOLLOW</button>
+                <button id="toggleVectors" class="tool active">FORCES</button>
+              </div>
+            </div>
+            <div id="sceneContainer" class="scene-container">
+              <canvas id="sceneCanvas"></canvas>
+              <div class="scene-hud hud-left">
+                <small>DRONE STATE</small><strong id="flightState">STANDBY</strong>
+                <span><b id="hudAltitude">0.00</b> m ALT</span>
+              </div>
+              <div class="scene-hud hud-right">
+                <small>WORLD COORDINATE</small>
+                <span>X <b id="hudX">0.00</b></span>
+                <span>Y <b id="hudY">0.00</b></span>
+                <span>Z <b id="hudZ">0.00</b></span>
+              </div>
+              <div class="axis-widget"><span class="axis-x">X</span><span class="axis-y">Y</span><span class="axis-z">Z</span></div>
+              <div id="sceneNotice" class="scene-notice">SELECT A FLIGHT COMMAND</div>
+            </div>
+            <div class="flight-console">
+              <div class="control-cluster">
+                <small>PRIMARY FLIGHT</small>
+                <div class="button-row">
+                  <button data-action="takeoff" class="control accent">TAKEOFF</button>
+                  <button data-action="hover" class="control">HOVER</button>
+                  <button data-action="land" class="control">LAND</button>
+                  <button data-action="stop" class="control danger">E-STOP</button>
+                </div>
+              </div>
+              <div class="control-cluster">
+                <small>TRANSLATION</small>
+                <div class="direction-pad">
+                  <span aria-hidden="true"></span>
+                  <button data-action="forward" aria-label="Move forward">▲</button>
+                  <span aria-hidden="true"></span>
+                  <button data-action="left" aria-label="Move left">◀</button>
+                  <span>XYZ</span>
+                  <button data-action="right" aria-label="Move right">▶</button>
+                  <span aria-hidden="true"></span>
+                  <button data-action="backward" aria-label="Move backward">▼</button>
+                  <span aria-hidden="true"></span>
+                </div>
+              </div>
+              <div class="control-cluster">
+                <small>ALTITUDE &amp; YAW</small>
+                <div class="button-row wrap">
+                  <button data-action="ascend" class="control">ASCEND</button>
+                  <button data-action="descend" class="control">DESCEND</button>
+                  <button data-action="yaw-left" class="control">YAW ↶</button>
+                  <button data-action="yaw-right" class="control">YAW ↷</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="telemetry-column">
+            <div class="panel telemetry">
+              <div class="panel-header"><div><span class="section-index">LIVE</span><strong>FLIGHT TELEMETRY</strong></div><span class="live-tag">● LIVE</span></div>
+              <div class="telemetry-grid">
+                <div><small>VELOCITY</small><strong id="velocityValue">0.00</strong><span>m/s</span></div>
+                <div><small>ALTITUDE</small><strong id="altitudeValue">0.00</strong><span>m</span></div>
+                <div><small>THRUST</small><strong id="thrustValue">0.00</strong><span>N</span></div>
+                <div><small>ACCELERATION</small><strong id="accelValue">0.00</strong><span>m/s²</span></div>
+              </div>
+              <div class="attitude">
+                <div><span>ROLL</span><strong id="rollValue">0.0°</strong><i><b id="rollBar"></b></i></div>
+                <div><span>PITCH</span><strong id="pitchValue">0.0°</strong><i><b id="pitchBar"></b></i></div>
+                <div><span>YAW</span><strong id="yawValue">0.0°</strong><i><b id="yawBar"></b></i></div>
+              </div>
+            </div>
+            <div class="panel mission">
+              <div class="panel-header"><div><span class="section-index">SYS</span><strong>SIMULATION STATUS</strong></div></div>
+              <div class="status-row"><span>Physics solver</span><b>CANNON-ES</b></div>
+              <div class="status-row"><span>Integration step</span><b>1 / 120 s</b></div>
+              <div class="status-row"><span>Rigid bodies</span><b id="bodyCount">6</b></div>
+              <div class="status-row"><span>Simulation time</span><b id="simTime">00:00.0</b></div>
+              <div class="progress-label"><span>Battery estimate</span><b id="batteryValue">100%</b></div>
+              <div class="progress"><i id="batteryBar"></i></div>
+            </div>
+          </aside>
+        </div>
+        <div class="lower-grid">
+          <div class="panel chart-card"><div class="panel-header"><div><span class="section-index">CHART</span><strong>VELOCITY / ACCELERATION</strong></div><span class="chart-legend"><i class="cyan"></i>Velocity <i class="amber"></i>Acceleration</span></div><div class="chart-wrap"><canvas id="velocityChart"></canvas></div></div>
+          <div class="panel explanation-card">
+            <div class="panel-header"><div><span class="section-index">EDU</span><strong>WHY THE DRONE FLIES</strong></div></div>
+            <p>Four rotors produce upward thrust. When total thrust exceeds weight, the drone accelerates upward; equal thrust maintains hover. Differential motor thrust creates roll, pitch and yaw.</p>
+            <div class="formula"><span>TOTAL THRUST</span><b>ΣT &gt; mg</b><small>Vertical climb condition</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="forces" class="page-section">
+        <div class="section-heading"><div><span>02 / FORCE ANALYSIS</span><h2>Real-Time Force Balance</h2></div><p>Modify physical properties and observe the force equations update from the same model used by the physics solver.</p></div>
+        <div class="analysis-grid">
+          <div class="panel parameter-panel">
+            <div class="panel-header"><div><span class="section-index">INPUT</span><strong>PHYSICAL PARAMETERS</strong></div></div>
+            <div id="forceInputs" class="input-grid"></div>
+          </div>
+          <div class="panel force-readout">
+            <div class="panel-header"><div><span class="section-index">OUTPUT</span><strong>FORCE STATE</strong></div><span class="live-tag">● CALCULATED</span></div>
+            <div class="force-list">
+              <div class="force-item thrust"><i></i><span>THRUST FORCE<small>T = kT × RPM²</small></span><strong id="forceThrust">0.00 N</strong></div>
+              <div class="force-item gravity"><i></i><span>GRAVITY<small>W = m × g</small></span><strong id="forceGravity">0.00 N</strong></div>
+              <div class="force-item drag"><i></i><span>AERODYNAMIC DRAG<small>Fd = ½ρCdAv²</small></span><strong id="forceDrag">0.00 N</strong></div>
+              <div class="force-item net"><i></i><span>NET VERTICAL FORCE<small>ΣF = T − W − Fd</small></span><strong id="forceNet">0.00 N</strong></div>
+            </div>
+            <div class="equation-box"><small>NEWTON'S SECOND LAW</small><strong>F<sub>net</sub> = m · a</strong><p id="forceEquation">A net force of 0.00 N produces 0.00 m/s² acceleration.</p></div>
+          </div>
+          <div class="panel chart-card wide"><div class="panel-header"><div><span class="section-index">CHART</span><strong>FORCE HISTORY</strong></div></div><div class="chart-wrap"><canvas id="forceChart"></canvas></div></div>
+        </div>
+        <div class="panel note-panel"><strong>MODEL NOTE</strong><p>Thrust is shown as a vector normal to the propeller plane. The vertical component is simplified for this overview; when the drone tilts, the full thrust vector is resolved by the rigid-body solver.</p></div>
+      </section>
+
+      <section id="dynamics" class="page-section">
+        <div class="section-heading"><div><span>03 / DRONE DYNAMICS</span><h2>Rotational Dynamics</h2></div><p>Coordinate convention: +X is forward, +Y is up, and +Z is right. Rotations follow the right-hand rule.</p></div>
+        <div class="dynamics-grid">
+          <div class="panel">
+            <div class="panel-header"><div><span class="section-index">MODEL</span><strong>ATTITUDE &amp; TORQUE</strong></div></div>
+            <div class="axis-cards">
+              <article><span class="axis-badge roll">X</span><div><strong>ROLL</strong><small>Rotation about forward X-axis</small></div><b id="rollTorque">0.00 N·m</b></article>
+              <article><span class="axis-badge pitch">Y</span><div><strong>PITCH</strong><small>Rotation about lateral Y-axis</small></div><b id="pitchTorque">0.00 N·m</b></article>
+              <article><span class="axis-badge yaw">Z</span><div><strong>YAW</strong><small>Rotation about vertical Z-axis</small></div><b id="yawTorque">0.00 N·m</b></article>
+            </div>
+            <div class="equation-box"><small>ROTATIONAL NEWTON'S LAW</small><strong>τ = I × α</strong><p>Torque equals moment of inertia multiplied by angular acceleration.</p></div>
+          </div>
+          <div class="panel motor-mixer">
+            <div class="panel-header"><div><span class="section-index">MIXER</span><strong>INDIVIDUAL MOTOR RPM</strong></div></div>
+            <div id="dynamicsMotors" class="motor-sliders"></div>
+            <button id="balanceMotors" class="button full">BALANCE ALL MOTORS</button>
+          </div>
+          <div class="panel chart-card"><div class="panel-header"><div><span class="section-index">CHART</span><strong>ANGULAR VELOCITY</strong></div></div><div class="chart-wrap"><canvas id="dynamicsChart"></canvas></div></div>
+        </div>
+        <div class="panel education-strip"><strong>Motor differential:</strong> A faster left-side motor produces roll; front/rear imbalance produces pitch; counter-rotating propeller torque imbalance produces yaw. The flight controller continuously mixes these commands.</div>
+      </section>
+
+      <section id="collision" class="page-section">
+        <div class="section-heading"><div><span>04 / COLLISION TESTING</span><h2>Impact Physics Laboratory</h2></div><p>Configure a collision and compare idealized analytical values with the rigid-body simulation. Average force is not peak force.</p></div>
+        <div class="collision-layout">
+          <div class="panel collision-controls">
+            <div class="panel-header"><div><span class="section-index">SETUP</span><strong>COLLISION PARAMETERS</strong></div></div>
+            <div id="collisionInputs" class="input-grid"></div>
+            <div class="button-row">
+              <button id="runCollision" class="button accent">RUN COLLISION</button>
+              <button id="slowMotion" class="button">SLOW-MOTION: OFF</button>
+            </div>
+          </div>
+          <div class="panel collision-results">
+            <div class="panel-header"><div><span class="section-index">LIVE</span><strong>IMPACT ANALYSIS</strong></div><span id="severityBadge" class="severity low">LOW IMPACT</span></div>
+            <div class="result-grid">
+              <div><small>PRE-IMPACT v</small><strong id="preVelocity">0.00</strong><span>m/s</span></div>
+              <div><small>POST-IMPACT v</small><strong id="postVelocity">0.00</strong><span>m/s</span></div>
+              <div><small>IMPULSE Δp</small><strong id="impulseValue">0.00</strong><span>N·s</span></div>
+              <div><small>AVG. FORCE</small><strong id="impactForce">0.00</strong><span>N</span></div>
+              <div><small>KINETIC ENERGY</small><strong id="kineticEnergy">0.00</strong><span>J</span></div>
+              <div><small>ENERGY ABSORBED</small><strong id="energyAbsorbed">0.00</strong><span>J</span></div>
+              <div><small>REBOUND v</small><strong id="reboundVelocity">0.00</strong><span>m/s</span></div>
+              <div><small>CONTACT TIME</small><strong id="contactTime">0.000</strong><span>s</span></div>
+            </div>
+            <div class="collision-formulas">
+              <span>p = mv</span><span>J = Δp</span><span>F<sub>avg</sub> = Δp / Δt</span><span>KE = ½mv²</span>
+            </div>
+          </div>
+          <div class="panel collision-visual">
+            <div class="panel-header"><div><span class="section-index">VIEW</span><strong>COLLISION CHAMBER</strong></div></div>
+            <div id="collisionScene" class="collision-scene"><canvas id="collisionCanvas"></canvas><div id="collisionStatus" class="collision-status">READY FOR TEST</div></div>
+          </div>
+          <div class="panel chart-card collision-chart"><div class="panel-header"><div><span class="section-index">CHART</span><strong>IMPACT FORCE / KINETIC ENERGY</strong></div></div><div class="chart-wrap"><canvas id="collisionChart"></canvas></div></div>
+        </div>
+        <div class="panel note-panel warning"><strong>IMPORTANT:</strong><p>Impact force depends on collision duration, contact stiffness, deformation and impact geometry. This average force is calculated from momentum change over the configured contact duration and is not a peak force or certified structural prediction.</p></div>
+      </section>
+
+      <section id="motors" class="page-section">
+        <div class="section-heading"><div><span>05 / MOTOR &amp; PROPELLER ANALYSIS</span><h2>BLDC Motor Performance</h2></div><p>Each ESC regulates motor RPM; propellers convert torque into thrust. Adjust each motor independently to observe the mixer response.</p></div>
+        <div id="motorCards" class="motor-card-grid"></div>
+        <div class="analysis-grid motors-bottom">
+          <div class="panel chart-card"><div class="panel-header"><div><span class="section-index">CHART</span><strong>RPM RESPONSE</strong></div></div><div class="chart-wrap"><canvas id="rpmChart"></canvas></div></div>
+          <div class="panel">
+            <div class="panel-header"><div><span class="section-index">SYSTEM</span><strong>POWER &amp; RESPONSE</strong></div></div>
+            <div class="power-readout"><div><small>TOTAL THRUST</small><strong id="motorTotalThrust">0.00 N</strong></div><div><small>EST. MOTOR POWER</small><strong id="motorPower">0.00 W</strong></div><div><small>RESPONSE RATE</small><strong id="motorResponse">0.00 %/s</strong></div></div>
+            <div class="equation-box"><small>PROPELLER MODEL</small><strong>T = k<sub>T</sub> × RPM²</strong><p>Thrust coefficient is held constant for the educational model; real propellers also depend on pitch, airspeed and blade geometry.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="calculator" class="page-section">
+        <div class="section-heading"><div><span>06 / ENGINEERING CALCULATOR</span><h2>Independent Calculation Workspace</h2></div><p>Each calculation is explicit, unit-aware and independent from the live simulation.</p></div>
+        <div class="calculator-grid">
+          <div class="panel calc-panel">
+            <div class="panel-header"><div><span class="section-index">CALC</span><strong>SELECT EQUATION</strong></div></div>
+            <label>Calculation type<select id="calcType"><option value="thrust">Thrust</option><option value="weight">Weight</option><option value="drag">Drag</option><option value="acceleration">Acceleration</option><option value="momentum">Momentum</option><option value="impulse">Impulse</option><option value="collisionForce">Collision force</option><option value="kineticEnergy">Kinetic energy</option><option value="torque">Torque</option><option value="angularAcceleration">Angular acceleration</option></select></label>
+            <div id="calcInputs" class="input-grid"></div>
+            <button id="calculate" class="button accent full">CALCULATE</button>
+          </div>
+          <div class="panel calc-output">
+            <div class="panel-header"><div><span class="section-index">OUTPUT</span><strong>WORKING</strong></div></div>
+            <div id="calcFormula" class="calc-formula">T = kT × RPM²</div>
+            <div id="calcSubstitution" class="calc-substitution">Enter values and calculate.</div>
+            <div id="calcAnswer" class="calc-answer">—</div>
+            <div id="calcUnit" class="calc-unit">UNITS</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reports" class="page-section">
+        <div class="section-heading"><div><span>07 / SIMULATION REPORTS</span><h2>Engineering Test Report</h2></div><p>Generate a professional summary of the latest simulation, including assumptions, calculations and test outcome.</p></div>
+        <div class="report-layout">
+          <div class="panel report-preview">
+            <div class="report-document">
+              <div class="report-brand">AERODYN LAB <span>ENGINEERING REPORT</span></div>
+              <h2 id="reportTitle">Drone Dynamics &amp; Collision Analysis</h2>
+              <div class="report-meta"><span>REPORT ID <b id="reportId">ADL-000000</b></span><span>GENERATED <b id="reportDate">—</b></span><span>STATUS <b>SIMULATED</b></span></div>
+              <div id="reportContent" class="report-content"></div>
+              <div class="report-disclaimer">Educational simulation only. Values are theoretical or simulated and are not certified for flight or structural approval.</div>
+            </div>
+          </div>
+          <div class="panel report-actions">
+            <div class="panel-header"><div><span class="section-index">EXPORT</span><strong>REPORT OPTIONS</strong></div></div>
+            <p>Download a printable PDF report containing the latest simulation state and engineering calculations.</p>
+            <button id="downloadPdf" class="button accent full">DOWNLOAD PDF</button>
+            <button id="refreshReport" class="button full">REFRESH REPORT</button>
+            <div class="report-checks"><span><i>✓</i> Specifications</span><span><i>✓</i> Force calculations</span><span><i>✓</i> Collision analysis</span><span><i>✓</i> Assumptions</span></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
